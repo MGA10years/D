@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>1年4組ワクワク遊戯黙示録</title>
+  <style>
+    body {
+      font-family: "Arial", sans-serif;
+      background: radial-gradient(circle at center, #004400, #000000);
+      color: gold;
+      text-align: center;
+      padding: 50px;
+    }
+    h1 {
+      color: red;
+      text-shadow: 2px 2px black;
+    }
+    .money {
+      font-size: 24px;
+      margin: 20px;
+    }
+    input {
+      width: 100px;
+      text-align: center;
+      padding: 5px;
+      margin: 5px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+      background: linear-gradient(45deg, #222, #444);
+      color: white;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.6);
+    }
+    #message {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎰 1年4組ワクワク遊戯黙示録 🎰</h1>
+  <div class="money">持ち金: <span id="balance">150</span></div>
+
+  <div>
+    <label>掛け金（10単位）:</label>
+    <input type="number" id="bet" value="10" min="10" step="10"><br>
+    <label>倍率 または「没収」:</label>
+    <input type="text" id="multiplier">
+  </div>
+
+  <button id="playBtn" onclick="play()" disabled>スタート</button>
+
+  <div id="message"></div>
+
+  <script>
+    let balance = 150;
+
+    // パスワード認証
+    window.onload = function() {
+      let pass = prompt("パスワードを入力してください:");
+      if (pass === "14") {
+        document.getElementById("playBtn").disabled = false;
+      } else {
+        alert("パスワードが違います！");
+      }
+    }
+
+    function play() {
+      let betInput = document.getElementById("bet");
+      let multiplierInput = document.getElementById("multiplier");
+      let bet = parseInt(betInput.value);
+      let multiplierText = multiplierInput.value;
+
+      if (bet > balance || bet % 10 !== 0) {
+        document.getElementById("message").innerText = "掛け金が不正です！";
+        return;
+      }
+
+      if (multiplierText === "没収") {
+        balance -= bet;
+        document.getElementById("message").innerText = `没収！ -${bet}`;
+      } else {
+        let multiplier = parseInt(multiplierText);
+        if (isNaN(multiplier)) {
+          document.getElementById("message").innerText = "整数を入力するか「没収」と入力してください！";
+          return;
+        }
+        let win = bet * multiplier;
+        balance += (win - bet);
+        document.getElementById("message").innerText = `${multiplier}倍！ +${win - bet}`;
+      }
+
+      // 残高更新
+      document.getElementById("balance").innerText = balance;
+
+      // 入力欄をクリア
+      betInput.value = "";
+      multiplierInput.value = "";
+
+      // ボタンを無効化して再認証待ち
+      document.getElementById("playBtn").disabled = true;
+      setTimeout(() => {
+        let pass = prompt("次のゲームのためにパスワードを入力してください:");
+        if (pass === "14") {
+          document.getElementById("playBtn").disabled = false;
+        } else {
+          alert("パスワードが違います！");
+        }
+      }, 500);
+    }
+  </script>
+</body>
+</html>
